@@ -54,8 +54,8 @@ void rebuildDefaultLoop(ProjectModel& model)
 
 juce::ValueTree modelToValueTree(const ProjectModel& model)
 {
-    juce::ValueTree root(id("LOOPLAB"));
-    root.setProperty(id("version"), 1, nullptr);
+    juce::ValueTree root(id("LOOPSHADE"));
+    root.setProperty(id("version"), 2, nullptr);
     root.setProperty(id("activeSample"), model.activeSample, nullptr);
     root.setProperty(id("sliceMode"), static_cast<int>(model.sliceSettings.mode), nullptr);
     root.setProperty(id("gridSlices"), model.sliceSettings.gridSlices, nullptr);
@@ -65,6 +65,7 @@ juce::ValueTree modelToValueTree(const ProjectModel& model)
     root.setProperty(id("alwaysPlay"), model.alwaysPlay, nullptr);
     root.setProperty(id("currentSlot"), model.currentSlot, nullptr);
     root.setProperty(id("selectedStep"), model.selectedStep, nullptr);
+    root.setProperty(id("selectedSlice"), model.selectedSlice, nullptr);
 
     root.setProperty(id("varAmount"), model.variationParams.amount, nullptr);
     root.setProperty(id("varShuffle"), model.variationParams.shuffle, nullptr);
@@ -97,6 +98,7 @@ juce::ValueTree modelToValueTree(const ProjectModel& model)
         s.setProperty(id("sample"), slice.sampleIndex, nullptr);
         s.setProperty(id("start"), slice.startSample, nullptr);
         s.setProperty(id("end"), slice.endSample, nullptr);
+        s.setProperty(id("locked"), slice.locked, nullptr);
         slices.appendChild(s, nullptr);
     }
     root.appendChild(slices, nullptr);
@@ -119,9 +121,9 @@ juce::ValueTree modelToValueTree(const ProjectModel& model)
 
 bool modelFromValueTree(const juce::ValueTree& tree, ProjectModel& model, juce::String& error)
 {
-    if (!tree.hasType(id("LOOPLAB")))
+    if (!tree.hasType(id("LOOPSHADE")) && !tree.hasType(id("LOOPLAB")))
     {
-        error = "This project data is not a LoopLab state.";
+        error = "This project data is not a Loopshade state.";
         return false;
     }
 
@@ -135,6 +137,7 @@ bool modelFromValueTree(const juce::ValueTree& tree, ProjectModel& model, juce::
     next.alwaysPlay = static_cast<bool>(tree.getProperty(id("alwaysPlay"), true));
     next.currentSlot = static_cast<int>(tree.getProperty(id("currentSlot"), 0));
     next.selectedStep = static_cast<int>(tree.getProperty(id("selectedStep"), 0));
+    next.selectedSlice = static_cast<int>(tree.getProperty(id("selectedSlice"), 0));
     next.variationParams.amount = static_cast<float>(tree.getProperty(id("varAmount"), 0.55f));
     next.variationParams.shuffle = static_cast<float>(tree.getProperty(id("varShuffle"), 0.65f));
     next.variationParams.stutter = static_cast<float>(tree.getProperty(id("varStutter"), 0.35f));
@@ -179,6 +182,7 @@ bool modelFromValueTree(const juce::ValueTree& tree, ProjectModel& model, juce::
         slice.sampleIndex = static_cast<int>(s.getProperty(id("sample"), 0));
         slice.startSample = static_cast<int>(s.getProperty(id("start"), 0));
         slice.endSample = static_cast<int>(s.getProperty(id("end"), 0));
+        slice.locked = static_cast<bool>(s.getProperty(id("locked"), false));
         next.slices.push_back(slice);
     }
 
@@ -199,6 +203,31 @@ bool modelFromValueTree(const juce::ValueTree& tree, ProjectModel& model, juce::
         next.activeSample = juce::jlimit(0, static_cast<int>(next.samples.size()) - 1, next.activeSample);
     else
         next.activeSample = 0;
+
+    if (!next.slices.empty())
+        next.selectedSlice = juce::jlimit(0, static_cast<int>(next.slices.size()) - 1, next.selectedSlice);
+    else
+        next.selectedSlice = 0;
+
+    // Older LoopLab projects stored locks on steps. Promote those to slice locks.
+    for (int i = 0; i < static_cast<int>(next.slices.size()); ++i)
+    {
+        if (next.slices[static_cast<size_t>(i)].locked)
+            continue;
+        for (const auto& slot : next.slots)
+        {
+            for (const auto& step : slot.steps)
+            {
+                if (step.locked && step.sliceIndex == i)
+                {
+                    next.slices[static_cast<size_t>(i)].locked = true;
+                    break;
+                }
+            }
+            if (next.slices[static_cast<size_t>(i)].locked)
+                break;
+        }
+    }
 
     model = std::move(next);
     return true;

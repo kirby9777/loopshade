@@ -283,6 +283,25 @@ void LoopEngine::process(float* left, float* right, int numSamples, const HostTi
         previewPpqPosition = ppq;
 }
 
+void LoopEngine::advancePreviewClock(double bpm, double deltaSeconds)
+{
+    if (!preview)
+        return;
+
+    auto snap = snapshot;
+    if (snap == nullptr || snap->steps.empty() || snap->slices.empty())
+        return;
+
+    const double length = loopLengthPpq(*snap);
+    previewPpqPosition += (std::max(1.0, bpm) / 60.0) * std::max(0.0, deltaSeconds);
+    double loopPpq = std::fmod(previewPpqPosition, length);
+    if (loopPpq < 0.0)
+        loopPpq += length;
+
+    lastTriggeredStep.store(findStepAtPpq(*snap, loopPpq));
+    lastPpq.store(previewPpqPosition);
+}
+
 std::vector<std::vector<float>> LoopEngine::renderLoop(double renderRate, double bpm) const
 {
     auto snap = snapshot;

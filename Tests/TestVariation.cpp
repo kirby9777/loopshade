@@ -68,4 +68,33 @@ void runVariationTests()
     resizePattern(resized, 4, 8);
     check(resized.steps.size() == 64, "resizePattern expands to 4 bars");
     check(resized.steps[3].locked, "resize keeps existing locked steps");
+
+    std::vector<Slice> slices(8);
+    slices[2].locked = true;
+    Variation lockedSource;
+    lockedSource.occupied = true;
+    lockedSource.steps = makeDefaultPattern(8, 1);
+    for (auto& step : lockedSource.steps)
+    {
+        if (step.sliceIndex == 2)
+        {
+            step.pitchSemitones = 3.0f;
+            step.gain = 0.7f;
+        }
+    }
+    applySliceLocks(lockedSource, slices);
+    auto lockedOut = generateVariation(lockedSource, busy, 8);
+    bool keptLockedSlice = true;
+    for (size_t i = 0; i < lockedSource.steps.size(); ++i)
+    {
+        if (lockedSource.steps[i].sliceIndex != 2)
+            continue;
+        const auto& aStep = lockedSource.steps[i];
+        const auto& bStep = lockedOut.steps[i];
+        if (aStep.sliceIndex != bStep.sliceIndex || aStep.reverse != bStep.reverse
+            || std::abs(aStep.gain - bStep.gain) > 0.0001f
+            || std::abs(aStep.pitchSemitones - bStep.pitchSemitones) > 0.0001f)
+            keptLockedSlice = false;
+    }
+    check(keptLockedSlice, "locked slices stay unchanged when generating a variation");
 }

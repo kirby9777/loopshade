@@ -75,4 +75,13 @@ void runLoopEngineTests()
     for (float s : left)
         stoppedEnergy += std::abs(s);
     checkNear(stoppedEnergy, 0.0, 0.0001, "stopped host transport produces silence");
+
+    LoopEngine clock;
+    clock.prepare(44100.0, 256);
+    clock.setSnapshot(snap);
+    clock.setPreview(true);
+    clock.advancePreviewClock(120.0, 0.0);
+    check(clock.currentStep() == 0, "preview clock starts on the first step");
+    clock.advancePreviewClock(120.0, 0.13);
+    check(clock.currentStep() == 1, "preview clock advances to the next 16th");
 }

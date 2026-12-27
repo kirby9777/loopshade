@@ -6,7 +6,7 @@ const linuxDeps = [
 ].join(" && ");
 
 const configure = [
-  "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DLOOPLAB_BUILD_TESTS=ON",
+  "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DLOOPSHADE_BUILD_TESTS=ON",
 ].join(" && ");
 
 origin({
@@ -14,26 +14,26 @@ origin({
   jobs: {
     "linux-tests": {
       name: "Linux unit tests",
-      inputs: ["CMakeLists.txt", "Source/**", "Tests/**", "origin.ci.ts"],
+      inputs: ["CMakeLists.txt", "Source/**", "Tests/**", "Resources/**", "origin.ci.ts"],
       timeout: "45m",
       platform: { cpu: 4, memory: "8Gi", disk: "32Gi" },
       steps: [
         linuxDeps,
         configure,
-        "cmake --build build --target LoopLabTests --parallel 4",
-        "./build/LoopLabTests",
+        "cmake --build build --target LoopshadeTests --parallel 4",
+        "./build/LoopshadeTests",
       ],
     },
     "linux-vst3": {
       name: "Linux VST3 build",
-      inputs: ["CMakeLists.txt", "Source/**", "origin.ci.ts"],
+      inputs: ["CMakeLists.txt", "Source/**", "Resources/**", "origin.ci.ts"],
       timeout: "45m",
       platform: { cpu: 4, memory: "8Gi", disk: "32Gi" },
       steps: [
         linuxDeps,
         configure,
-        "cmake --build build --target LoopLab_VST3 --parallel 4",
-        "test -d build/LoopLab_artefacts/Release/VST3/LoopLab.vst3",
+        "cmake --build build --target Loopshade_VST3 --parallel 4",
+        "test -d build/Loopshade_artefacts/Release/VST3/Loopshade.vst3",
       ],
     },
   },

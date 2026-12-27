@@ -1,17 +1,17 @@
 #pragma once
 
 #include "PluginProcessor.h"
-#include "UI/LoopLabLookAndFeel.h"
+#include "UI/ShadeLookAndFeel.h"
 #include "UI/WaveformView.h"
 
-class LoopLabEditor : public juce::AudioProcessorEditor,
-                      public juce::FileDragAndDropTarget,
-                      public juce::DragAndDropContainer,
-                      private juce::Timer
+class LoopshadeEditor : public juce::AudioProcessorEditor,
+                        public juce::FileDragAndDropTarget,
+                        public juce::DragAndDropContainer,
+                        private juce::Timer
 {
 public:
-    explicit LoopLabEditor(LoopLabProcessor&);
-    ~LoopLabEditor() override;
+    explicit LoopshadeEditor(LoopshadeProcessor&);
+    ~LoopshadeEditor() override;
 
     void paint(juce::Graphics&) override;
     void resized() override;
@@ -22,37 +22,46 @@ public:
 private:
     void timerCallback() override;
     void refreshFromModel();
-    void configureKnob(juce::Slider& slider, juce::Label& label, const juce::String& text);
+    void configureKnob(juce::Slider& slider, juce::Label& label, const juce::String& text, double min, double max, double step);
+    void styleSection(juce::Label& label, const juce::String& text);
     void loadClicked();
     void exportClicked();
     void dragExportClicked();
+    void applySliceSettings();
     bool isAudioFile(const juce::String& path) const;
+    void drawPanel(juce::Graphics& g, juce::Rectangle<int> bounds) const;
 
-    LoopLabProcessor& processor;
-    LoopLabLookAndFeel lookAndFeel;
+    LoopshadeProcessor& processor;
+    ShadeLookAndFeel lookAndFeel;
 
-    juce::Label title, status, hostInfo, stepInfo;
-    juce::TextButton loadButton { "Load samples" };
-    juce::TextButton resliceButton { "Reslice" };
-    juce::TextButton previewButton { "Preview" };
-    juce::TextButton generateButton { "Generate variation" };
-    juce::TextButton lockButton { "Lock step" };
-    juce::TextButton exportButton { "Save WAV" };
+    juce::Label logo, subtitle, bpmLabel, status, sliceReadout;
+    juce::Label sliceHeader, variationHeader, editorHeader;
+    juce::Label modeLabel, lengthLabel, sensitivityLabel, gridLabel;
+    juce::ComboBox presetBox, sampleBox;
+    juce::TextButton loadButton { "Load Sample" };
     juce::TextButton dragButton { "Drag WAV" };
-    juce::TextButton copySlotButton { "Copy to next slot" };
-    juce::ToggleButton alwaysPlay { "Always play with transport" };
-    juce::ComboBox sampleBox, sliceModeBox, barsBox;
-    juce::Slider sensitivity, gridSlices, outputGain, stepGain, stepPitch;
-    juce::ToggleButton reverseButton { "Reverse" };
-    juce::Label sensitivityLabel, gridLabel, gainLabel, stepGainLabel, stepPitchLabel;
-    juce::Slider amount, shuffle, stutter, reverseAmt, pitchAmt, drop, ghost, swing, density;
-    juce::Label amountL, shuffleL, stutterL, reverseL, pitchL, dropL, ghostL, swingL, densityL;
-    WaveformView waveform;
+    juce::TextButton saveButton { "Save WAV" };
+    juce::TextButton previewButton { "Preview" };
+    juce::TextButton resliceButton { "Reslice" };
+    juce::TextButton generateButton { "Generate Variation" };
+    juce::TextButton lockButton { "Lock" };
+    juce::TextButton reverseButton { "Reverse" };
+    juce::TextButton copySlotButton { "Copy" };
+    juce::TextButton transientButton { "Transient" };
+    juce::TextButton gridButton { "Grid" };
+    juce::OwnedArray<juce::TextButton> lengthButtons;
     juce::OwnedArray<juce::TextButton> slotButtons;
-    juce::OwnedArray<juce::TextButton> stepButtons;
-    std::unique_ptr<juce::FileChooser> chooser;
-    int lastBars = -1;
-    int lastSliceCount = -1;
+    juce::ToggleButton alwaysPlay { "Always play" };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LoopLabEditor)
+    juce::Slider sensitivity, gridSlices, outputGain, sliceGain, slicePitch;
+    juce::Slider amount, ghost, shuffle, stutter, reverseAmt, pitchAmt, drop, swing, density;
+    juce::Label amountL, ghostL, shuffleL, stutterL, reverseL, pitchL, dropL, swingL, densityL;
+    juce::Label sliceGainL, slicePitchL, outputL;
+    WaveformView waveform;
+    std::unique_ptr<juce::FileChooser> chooser;
+
+    juce::Rectangle<int> headerBounds, slicePanel, wavePanel, variationPanel, editorPanel;
+    juce::uint32 lastTickMs = 0;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LoopshadeEditor)
 };

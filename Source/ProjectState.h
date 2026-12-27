@@ -28,6 +28,7 @@ struct ProjectModel
     bool alwaysPlay = true;
     VariationParams variationParams;
     int selectedStep = 0;
+    int selectedSlice = 0;
 };
 
 juce::ValueTree modelToValueTree(const ProjectModel& model);

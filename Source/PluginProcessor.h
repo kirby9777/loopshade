@@ -5,11 +5,11 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-class LoopLabProcessor : public juce::AudioProcessor
+class LoopshadeProcessor : public juce::AudioProcessor
 {
 public:
-    LoopLabProcessor();
-    ~LoopLabProcessor() override = default;
+    LoopshadeProcessor();
+    ~LoopshadeProcessor() override = default;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
@@ -45,6 +45,7 @@ public:
     void resliceActiveSample();
     void setBars(int bars);
     void selectSlot(int slot);
+    void resetCurrentSlot();
     void generateVariation();
     void copyCurrentSlotTo(int slot);
     void setPreview(bool shouldPreview);
@@ -53,9 +54,12 @@ public:
     juce::String exportLoop(const juce::File& file);
     juce::File writeTempLoopWav();
     void setSelectedStep(int step);
+    void setSelectedSlice(int slice);
+    void toggleLockSlice(int slice);
     void toggleLockSelected();
-    void updateSelectedStep(float gain, float pitch, bool reverse);
+    void updateSelectedSlice(float gain, float pitch, bool reverse);
     void publishSnapshot();
+    void tickUiPreview(double deltaSeconds);
 
     double getHostBpm() const { return hostBpm.load(); }
     bool getHostIsPlaying() const { return hostPlaying.load(); }
@@ -71,7 +75,7 @@ private:
     looplab::ProjectModel model;
     looplab::LoopEngine engine;
     juce::CriticalSection modelLock;
-    juce::String status { "Drop a sample here, or click Load samples." };
+    juce::String status { "Drop a sample, or Load Sample." };
 
     std::atomic<double> hostBpm { 120.0 };
     std::atomic<bool> hostPlaying { false };
@@ -79,7 +83,8 @@ private:
     std::atomic<bool> preview { false };
     std::atomic<int> heldNotes { 0 };
     std::atomic<int> lastNote { 60 };
+    std::atomic<juce::uint32> lastProcessMs { 0 };
     double currentSampleRate = 44100.0;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LoopLabProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LoopshadeProcessor)
 };

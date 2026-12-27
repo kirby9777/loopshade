@@ -42,6 +42,7 @@ public:
     double previewPpq() const { return previewPpqPosition; }
     int currentStep() const { return lastTriggeredStep.load(); }
     double currentPpq() const { return lastPpq.load(); }
+    void advancePreviewClock(double bpm, double deltaSeconds);
 
     // Mixes the loop into a stereo buffer. Existing buffer contents are replaced.
     void process(float* left, float* right, int numSamples, const HostTiming& timing);

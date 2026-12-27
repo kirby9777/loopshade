@@ -83,6 +83,16 @@ void resizePattern(Variation& variation, int bars, int numSlices)
     }
 }
 
+void applySliceLocks(Variation& variation, const std::vector<Slice>& slices)
+{
+    for (auto& step : variation.steps)
+    {
+        if (step.sliceIndex >= 0 && step.sliceIndex < static_cast<int>(slices.size())
+            && slices[static_cast<size_t>(step.sliceIndex)].locked)
+            step.locked = true;
+    }
+}
+
 Variation generateVariation(const Variation& source,
                             const VariationParams& params,
                             int numSlices)

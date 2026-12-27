@@ -45,6 +45,7 @@ struct Slice
     int sampleIndex = 0;
     int startSample = 0;
     int endSample = 0;
+    bool locked = false;
 
     int length() const { return std::max(0, endSample - startSample); }
 };
