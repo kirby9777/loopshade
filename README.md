@@ -150,7 +150,7 @@ JUCE is downloaded automatically at configure time and pinned to version 9.0.7. 
 This repository includes:
 
 - `origin.ci.ts` — Origin CI jobs that compile the Linux VST3 and run the slicing / variation / loop tests.
-- `.github/workflows/build-vst3.yml` — a GitHub Actions workflow that builds the Windows `.vst3` with MSVC on `windows-latest` and uploads `Loopshade-Windows-VST3.zip` as a downloadable artifact on every push to `main`. Pushing a tag such as `v0.1.0` attaches that zip to a GitHub Release.
+- `.github/workflows/build-vst3.yml` — a GitHub Actions workflow that builds the Windows `.vst3` with MSVC on `windows-latest` (Visual Studio 2026) and uploads `Loopshade-Windows-VST3.zip` as a downloadable artifact on every push to `main`. Pushing a tag such as `v0.1.0` attaches that zip to a GitHub Release.
 
 The Windows zip in `dist/` was built with Visual Studio 2022 Build Tools on Windows Server 2022, and the unit tests passed on that build (`33 checks, 0 failures`). GitHub Actions rebuilds the same plugin on each push to `main`.
 
