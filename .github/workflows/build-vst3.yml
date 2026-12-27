@@ -48,29 +48,6 @@ jobs:
         run: |
           gh release create "${{ github.ref_name }}" "dist/Loopshade-Windows-VST3.zip" --title "Loopshade ${{ github.ref_name }}" --generate-notes
 
-  macos:
-    name: macOS VST3
-    # macos-latest is Apple silicon, and those hosted runners are currently
-    # cancelled after the queue timeout without starting. Intel runners still
-    # pick up jobs, and the VST3 build is the same Xcode project.
-    runs-on: macos-26-intel
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure
-        run: cmake -S . -B build -G Xcode -DLOOPSHADE_BUILD_TESTS=ON
-      - name: Build plugin and tests
-        run: cmake --build build --config Release --target Loopshade_VST3 --target LoopshadeTests --parallel
-      - name: Run tests
-        run: ./build/Release/LoopshadeTests
-      - name: Package VST3
-        run: |
-          mkdir -p dist
-          ditto -c -k --keepParent "build/Loopshade_artefacts/Release/VST3/Loopshade.vst3" dist/Loopshade-macOS-VST3.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Loopshade-macOS-VST3
-          path: dist/Loopshade-macOS-VST3.zip
-
   linux:
     name: Linux tests
     runs-on: ubuntu-latest
