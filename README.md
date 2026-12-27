@@ -29,7 +29,7 @@ Download that zip, extract it, and you should see a `Loopshade.vst3` folder. On 
 
 SHA256 of the zip committed with this version:
 
-`WINDOWS_ZIP_SHA256`
+`61deebbd8faaa354a7a4548c96d4df2d5b70a0de6ee91f37bc1ea80d06bb14ad`
 
 1. Close FL Studio.
 2. Copy the whole `Loopshade.vst3` folder to:
@@ -152,7 +152,7 @@ This repository includes:
 - `origin.ci.ts` — Origin CI jobs that compile the Linux VST3 and run the slicing / variation / loop tests.
 - `.github/workflows/build-vst3.yml` — a GitHub Actions workflow that builds a **Windows** `.vst3` (and a macOS one) and uploads zip artifacts.
 
-Origin CI currently runs jobs in Linux sandboxes only, so it cannot produce the Windows plugin FL Studio needs. The Windows zip in `dist/` is built with Visual Studio 2022. The GitHub Actions workflow can rebuild the same zip later if this repository is also on GitHub.
+Origin CI currently runs jobs in Linux sandboxes only, so it cannot produce the Windows plugin FL Studio needs. The Windows zip in `dist/` was built with Visual Studio 2022 Build Tools on Windows Server 2022, and the unit tests passed on that build (`33 checks, 0 failures`). The GitHub Actions workflow can rebuild the same zip later if this repository is also on GitHub.
 
 ## Project layout
 
@@ -167,5 +167,5 @@ Origin CI currently runs jobs in Linux sandboxes only, so it cannot produce the 
 - One selected sample is sliced at a time. Extra loaded samples stay in the list so you can switch between them.
 - Playback uses simple pitch shifting, not formant-preserving time-stretch.
 - Drag-out of a WAV depends on the host. Save WAV is the reliable export path.
-- The Windows VST3 is compiled and the unit tests pass, but the plugin still needs a scan and playback check inside FL Studio on Windows. Host-specific behaviour (plugin scan, transport sync, project recall, drag-out) should be confirmed there.
+- The Windows VST3 was compiled and the unit tests passed, but the plugin has not been scanned or played inside FL Studio. Host-specific behaviour (plugin scan, transport sync, project recall, drag-out) still needs a check in FL Studio on Windows.
 - If the standalone app has no audio device, Preview still moves the waveform playhead so the loop position stays visible.
