@@ -50,7 +50,10 @@ jobs:
 
   macos:
     name: macOS VST3
-    runs-on: macos-latest
+    # macos-latest is Apple silicon, and those hosted runners are currently
+    # cancelled after the queue timeout without starting. Intel runners still
+    # pick up jobs, and the VST3 build is the same Xcode project.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - name: Configure
