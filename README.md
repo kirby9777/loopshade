@@ -19,7 +19,15 @@ LoopLab is a **generator** (instrument). Add it from the Channel Rack, not as a 
 
 ## Install a Windows build in FL Studio
 
-You need a 64-bit `LoopLab.vst3` folder. On Windows a VST3 plugin is a folder, even though the name ends in `.vst3`.
+A ready-made Windows build is in this repository:
+
+`dist/LoopLab-Windows-VST3.zip`
+
+Download that zip, extract it, and you should see a `LoopLab.vst3` folder. On Windows a VST3 plugin is a folder, even though the name ends in `.vst3`.
+
+SHA256 of the zip committed with this version:
+
+`27b1275837906c24e5353dc917c193686a63a52cb515db4f0d00a407aad4224b`
 
 1. Close FL Studio.
 2. Copy the whole `LoopLab.vst3` folder to:
@@ -140,7 +148,7 @@ This repository includes:
 - `origin.ci.ts` — Origin CI jobs that compile the Linux VST3 and run the slicing / variation / loop tests.
 - `.github/workflows/build-vst3.yml` — a GitHub Actions workflow that builds a **Windows** `.vst3` (and a macOS one) and uploads zip artifacts.
 
-Origin CI currently runs jobs in Linux sandboxes only, so it cannot produce the Windows plugin FL Studio needs. The GitHub Actions workflow produces that Windows zip **if this repository is also on GitHub**. Until a Windows artifact is published, build on Windows with the Visual Studio steps above.
+Origin CI currently runs jobs in Linux sandboxes only, so it cannot produce the Windows plugin FL Studio needs. The Windows zip in `dist/` was built with Visual Studio 2022 Build Tools on Windows Server 2022, and the unit tests passed on that build (`30 checks, 0 failures`). The GitHub Actions workflow can rebuild the same zip later if this repository is also on GitHub.
 
 ## Project layout
 
@@ -154,5 +162,5 @@ Origin CI currently runs jobs in Linux sandboxes only, so it cannot produce the 
 - One selected sample is sliced at a time. Extra loaded samples stay in the list so you can switch between them.
 - Playback uses simple pitch shifting, not formant-preserving time-stretch.
 - Drag-out of a WAV depends on the host. Save WAV is the reliable export path.
-- This has been compiled and unit-tested outside FL Studio. Host-specific behaviour (plugin scan, transport sync, project recall, drag-out) still needs a check inside FL Studio on Windows.
+- The Windows VST3 was compiled and the unit tests passed, but the plugin has not been scanned or played inside FL Studio. Host-specific behaviour (plugin scan, transport sync, project recall, drag-out) still needs a check in FL Studio on Windows.
 - Preview and the moving playhead need an audio device. Inside FL Studio the plugin uses the host audio callback, so this is only a concern for the standalone app on a machine with no sound device.
